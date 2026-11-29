@@ -1,0 +1,397 @@
+/*
+ * Brisa Caribe Experiences: tokens, base y piezas compartidas.
+ * Los estilos propios de cada sección viven en su componente (src/components).
+ */
+
+:root {
+  /* Paleta: la tierra y la sombra de la costa. El turquesa lo ponen las fotografías. */
+  --cal: #f4efe6; /* fondo: pared encalada */
+  --arena: #e9e1d3; /* superficies: arena húmeda */
+  --palma: #15302a; /* tinta: verde palma profundo */
+  --palma-suave: #4b5d57; /* texto secundario */
+  --borde-campo: #6b7a74; /* bordes de campos y chips (contraste 3:1) */
+  --mamey: #e0754c; /* acento: el sol de la marca (decorativo o sobre fondo oscuro) */
+  --mamey-tinta: #a9472a; /* acento como texto sobre fondo claro */
+  --noche: #0f2422; /* banda oscura y pie */
+  --noche-texto: #b9c4bf; /* texto secundario sobre noche */
+  --error: #9b2c1c;
+  --linea: rgb(21 48 42 / 0.16);
+  --linea-noche: rgb(244 239 230 / 0.2);
+
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --max: 82rem;
+  --header-h: 4.5rem;
+  --section-y: clamp(4.5rem, 10vw, 8.5rem);
+  --gap: 1.5rem;
+
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
+  --step-2: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
+  --step-3: clamp(2.125rem, 1.45rem + 3vw, 4.25rem);
+  --step-4: clamp(2.875rem, 1.6rem + 5.4vw, 6.5rem);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.25, 1);
+  --pill: 999px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Que ningún `display` de componente anule el atributo hidden. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 0.5rem);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--cal);
+  color: var(--palma);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 420;
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--step-3);
+}
+
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+::selection {
+  background: var(--mamey);
+  color: var(--noche);
+}
+
+:focus-visible {
+  outline: 2px solid var(--palma);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--cal);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--gutter);
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--pill);
+  background: var(--palma);
+  color: var(--cal);
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  outline-color: var(--mamey);
+}
+
+/* ---------- Secciones ---------- */
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.on-dark {
+  background: var(--noche);
+  color: var(--cal);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.kicker__num {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mamey-tinta);
+}
+
+.on-dark .kicker__num {
+  color: var(--mamey);
+}
+
+/* La línea del horizonte: el gesto que se repite en toda la marca. */
+.kicker__rule {
+  flex: none;
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.section-head {
+  display: grid;
+  gap: 1.25rem;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.section-head h2 {
+  max-width: 17ch;
+}
+
+.section-head__intro {
+  max-width: 34rem;
+  font-size: var(--step-1);
+  color: var(--palma-suave);
+}
+
+.on-dark .section-head__intro {
+  color: var(--noche-texto);
+}
+
+@media (min-width: 64rem) {
+  .section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap);
+    align-items: end;
+  }
+
+  .section-head .kicker {
+    grid-column: 1 / -1;
+  }
+
+  .section-head h2 {
+    grid-column: 1 / span 7;
+  }
+
+  .section-head__intro {
+    grid-column: 9 / -1;
+  }
+}
+
+/* ---------- Acciones: un botón, un enlace ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.875rem 1.75rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--palma);
+  color: var(--cal);
+  font: 600 0.9375rem / 1.1 var(--font-text);
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s;
+}
+
+.btn:hover {
+  background: #0a1d19;
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.1s;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.btn--light {
+  background: var(--cal);
+  color: var(--palma);
+}
+
+.btn--light:hover {
+  background: #fff;
+}
+
+.btn--small {
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link__label {
+  padding-bottom: 0.1em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+}
+
+.link__arrow {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.link:hover .link__arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Movimiento ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* El subrayado se retira hacia la derecha y se vuelve a dibujar. */
+  .link:hover .link__label {
+    animation: redraw 0.65s var(--ease-out);
+  }
+
+  /* Entrada única del hero al cargar. */
+  [data-enter] {
+    animation: enter-rise 0.95s var(--ease-out) both;
+  }
+
+  [data-enter='1'] {
+    animation-delay: 0.08s;
+  }
+
+  [data-enter='2'] {
+    animation-delay: 0.16s;
+  }
+
+  [data-enter='3'] {
+    animation-delay: 0.24s;
+  }
+
+  [data-enter='4'] {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes redraw {
+  0% {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+  45% {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+  46% {
+    background-position: 0 100%;
+    background-size: 0 1px;
+  }
+  100% {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

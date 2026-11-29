@@ -1,0 +1,62 @@
+---
+/** Marca: un sol (semicírculo mamey) apoyado en la línea del horizonte, y el nombre. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['logo', className]}>
+  <svg class="logo__mark" viewBox="0 0 40 24" aria-hidden="true" focusable="false">
+    <path class="logo__sun" d="M11 19.25a9 9 0 0 1 18 0z"></path>
+    <path class="logo__line" d="M1 19.25h38"></path>
+  </svg>
+  <span class="logo__text">
+    <span class="logo__name">Brisa Caribe</span>{' '}<span class="logo__sub">Experiences</span>
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .logo__mark {
+    flex: none;
+    width: 2.4rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .logo__sun {
+    fill: var(--mamey);
+  }
+
+  .logo__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .logo__text {
+    display: grid;
+    line-height: 1;
+  }
+
+  .logo__name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .logo__sub {
+    margin-top: 0.28rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import Photo from './Photo.astro';
+import { process } from '../data/content';
+---
+
+<section id="como-funciona" class="section process on-dark" aria-labelledby="como-funciona-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker__num">03</span><span class="kicker__rule" aria-hidden="true"></span>{process.kicker}</p>
+      <h2 id="como-funciona-title">{process.title}</h2>
+      <p class="section-head__intro">{process.intro}</p>
+    </header>
+
+    <ol class="steps">
+      {process.steps.map((step, i) => (
+        <li class="step">
+          <span class="step__num" aria-hidden="true">{i + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <Photo class="process__photo" photo={process.photo} sizes="100vw" widths={[640, 960, 1280, 1600, 2000]} />
+</section>
+
+<style>
+  .process {
+    padding-bottom: 0;
+  }
+
+  .steps {
+    display: grid;
+    gap: 3rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada paso es un sol sobre la misma línea del horizonte. */
+  .step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--linea-noche);
+  }
+
+  .step__num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--linea-noche);
+    border-radius: 50%;
+    background: var(--noche);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--mamey);
+    transform: translateY(-50%);
+  }
+
+  .step h3 {
+    font-size: var(--step-2);
+  }
+
+  .step p {
+    max-width: 26rem;
+    color: var(--noche-texto);
+  }
+
+  .process :global(.process__photo) {
+    height: clamp(15rem, 40vw, 32rem);
+    margin-top: var(--section-y);
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 0;
+    }
+
+    .step {
+      padding-right: 2rem;
+    }
+  }
+</style>

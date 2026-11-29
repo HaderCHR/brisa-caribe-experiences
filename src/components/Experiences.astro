@@ -1,0 +1,139 @@
+---
+import Photo from './Photo.astro';
+import Arrow from './Arrow.astro';
+import { experiences } from '../data/content';
+---
+
+<section id="experiencias" class="section experiences" aria-labelledby="experiencias-title">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker__num">01</span><span class="kicker__rule" aria-hidden="true"></span>{experiences.kicker}</p>
+      <h2 id="experiencias-title">{experiences.title}</h2>
+      <p class="section-head__intro">{experiences.intro}</p>
+    </header>
+
+    <ol class="exp-grid">
+      {experiences.items.map((item, i) => (
+        <li class="exp">
+          <Photo class="exp__photo" photo={item.photo} sizes="(min-width: 64rem) 56vw, (min-width: 48rem) 50vw, 100vw" />
+          <div class="exp__body">
+            <span class="exp__num" aria-hidden="true">0{i + 1}</span>
+            <h3 class="exp__name">{item.name}</h3>
+            <p class="exp__summary">{item.summary}</p>
+            <a class="link exp__link" href="#contacto" data-interest={item.id}>
+              <span class="link__label">{experiences.cta}<span class="visually-hidden">: {item.name}</span></span>
+              <Arrow />
+            </a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .exp-grid {
+    display: grid;
+    gap: 3.5rem var(--gap);
+    padding: 0;
+    list-style: none;
+  }
+
+  .exp {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .exp :global(.exp__photo) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .exp__body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+  }
+
+  .exp__num {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--mamey-tinta);
+  }
+
+  .exp__name {
+    font-size: var(--step-2);
+  }
+
+  .exp__summary,
+  .exp__link {
+    grid-column: 2;
+  }
+
+  .exp__summary {
+    max-width: 34rem;
+    color: var(--palma-suave);
+  }
+
+  .exp__link {
+    justify-self: start;
+  }
+
+  /* Toda la tarjeta lleva a la consulta, con esta experiencia ya marcada. */
+  .exp__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .exp:hover {
+    transform: translateY(-2px);
+  }
+
+  .exp:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  @media (min-width: 48rem) {
+    .exp-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exp :global(.exp__photo) {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .exp-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      row-gap: 4rem;
+    }
+
+    .exp:nth-child(1) {
+      grid-column: 1 / span 7;
+    }
+
+    .exp:nth-child(2) {
+      grid-column: 8 / span 5;
+    }
+
+    .exp:nth-child(3) {
+      grid-column: 1 / span 5;
+    }
+
+    .exp:nth-child(4) {
+      grid-column: 6 / span 7;
+    }
+
+    .exp :global(.exp__photo) {
+      height: clamp(20rem, 30vw, 27rem);
+      aspect-ratio: auto;
+    }
+  }
+</style>

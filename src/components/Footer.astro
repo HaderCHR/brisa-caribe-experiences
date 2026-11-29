@@ -1,0 +1,183 @@
+---
+import Logo from './Logo.astro';
+import { nav, navCta, footerCopy, photoCredits, contactCopy } from '../data/content';
+import { site } from '../data/site';
+import { channels } from '../data/channels';
+
+const year = new Date().getFullYear();
+const credits = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' }).format(photoCredits);
+---
+
+<footer class="site-footer on-dark">
+  <div class="wrap">
+    <p class="footer__mark" aria-hidden="true">Brisa Caribe<span class="footer__sun"></span></p>
+
+    <div class="footer__cols">
+      <div class="footer__brand">
+        <Logo />
+        <p>{footerCopy.tagline}</p>
+      </div>
+
+      <nav aria-labelledby="footer-nav-title">
+        <h2 class="footer__title" id="footer-nav-title">{footerCopy.navTitle}</h2>
+        <ul class="footer__list">
+          {[...nav, navCta].map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer__title">{footerCopy.contactTitle}</h2>
+        <ul class="footer__channels">
+          {channels.map((channel) => (
+            <li>
+              <span>{channel.label}</span>
+              {channel.value ? (
+                channel.href ? <a href={channel.href}>{channel.value}</a> : <span>{channel.value}</span>
+              ) : (
+                <span class="footer__pending">{contactCopy.pending}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      {site.isDemo && <p class="footer__disclaimer">{footerCopy.disclaimer}</p>}
+      <p>
+        Fotografías de {credits}, vía <a href="https://unsplash.com">Unsplash</a>. Tipografías Newsreader y Hanken Grotesk
+        (SIL Open Font License).
+      </p>
+      <p class="footer__bottom">
+        <span>© {year} {site.name}</span>
+        <a href="#">{footerCopy.backToTop}</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: clamp(3.5rem, 8vw, 6rem) 1.5rem;
+  }
+
+  /* El nombre, grande, apoyado en la línea del horizonte con su sol. */
+  .footer__mark {
+    position: relative;
+    padding-bottom: 0.08em;
+    border-bottom: 1px solid var(--linea-noche);
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 13vw, 11.5rem);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .footer__sun {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(2.5rem, 7vw, 6rem);
+    aspect-ratio: 2 / 1;
+    border-radius: 6rem 6rem 0 0;
+    background: var(--mamey);
+  }
+
+  .footer__cols {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 2.75rem;
+  }
+
+  .footer__brand {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .footer__brand p {
+    max-width: 22rem;
+    color: var(--noche-texto);
+  }
+
+  .footer__title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--noche-texto);
+  }
+
+  .footer__list,
+  .footer__channels {
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 0 1px no-repeat;
+    transition: background-size 0.35s var(--ease-out);
+  }
+
+  .footer__list a:hover {
+    background-size: 100% 1px;
+  }
+
+  .footer__channels li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--linea-noche);
+    font-size: 0.9375rem;
+  }
+
+  .footer__pending {
+    color: var(--noche-texto);
+  }
+
+  .footer__legal {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--linea-noche);
+    font-size: 0.8125rem;
+    color: var(--noche-texto);
+  }
+
+  .footer__disclaimer {
+    color: var(--cal);
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .footer__bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .footer__cols {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
+      column-gap: var(--gap);
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+import Photo from './Photo.astro';
+import { philosophy } from '../data/content';
+---
+
+<section id="filosofia" class="section philosophy" aria-labelledby="filosofia-title">
+  <div class="wrap philosophy__grid">
+    <div class="philosophy__body">
+      <p class="kicker"><span class="kicker__num">02</span><span class="kicker__rule" aria-hidden="true"></span>{philosophy.kicker}</p>
+      <h2 id="filosofia-title">{philosophy.title}</h2>
+      <p class="philosophy__statement" data-highlight>{philosophy.statement}</p>
+      <ul class="principles">
+        {philosophy.principles.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <Photo class="philosophy__photo" photo={philosophy.photo} sizes="(min-width: 64rem) 40vw, 100vw" />
+  </div>
+</section>
+
+<script>
+  // Momento tipográfico: las palabras del párrafo se encienden al recorrer la sección.
+  // Sin JavaScript o con movimiento reducido, el texto se muestra completo desde el principio.
+  const statement = document.querySelector<HTMLElement>('[data-highlight]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (statement && !reduce) {
+    const words = (statement.textContent ?? '').trim().split(/\s+/);
+    statement.textContent = '';
+    const spans = words.map((word, i) => {
+      const span = document.createElement('span');
+      span.textContent = word;
+      statement.append(span, i < words.length - 1 ? ' ' : '');
+      return span;
+    });
+    statement.classList.add('is-lit');
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const { top, height } = statement.getBoundingClientRect();
+      const start = window.innerHeight * 0.85;
+      const end = window.innerHeight * 0.4;
+      const progress = Math.min(1, Math.max(0, (start - top) / (height + start - end)));
+      const lit = Math.round(progress * spans.length);
+      spans.forEach((span, i) => span.classList.toggle('on', i < lit));
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+  }
+</script>
+
+<style>
+  .philosophy__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .philosophy__body {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .philosophy__statement {
+    max-width: 30ch;
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.32;
+  }
+
+  .philosophy__statement.is-lit :global(span) {
+    color: rgb(21 48 42 / 0.22);
+    transition: color 0.45s var(--ease-out);
+  }
+
+  .philosophy__statement.is-lit :global(span.on) {
+    color: var(--palma);
+  }
+
+  .principles {
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--linea);
+  }
+
+  .principles li {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.2rem;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .principles h3 {
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+
+  .principles p {
+    color: var(--palma-suave);
+  }
+
+  .philosophy :global(.philosophy__photo) {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .philosophy :global(.philosophy__photo) {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .philosophy__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+      align-items: center;
+    }
+
+    .philosophy :global(.philosophy__photo) {
+      grid-row: 1;
+      grid-column: 1 / span 5;
+      height: min(46rem, 84svh);
+      aspect-ratio: auto;
+    }
+
+    .philosophy__body {
+      grid-row: 1;
+      grid-column: 7 / -1;
+    }
+  }
+</style>

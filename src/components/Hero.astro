@@ -1,0 +1,219 @@
+---
+import Photo from './Photo.astro';
+import Arrow from './Arrow.astro';
+import { hero } from '../data/content';
+import { site } from '../data/site';
+
+const lines = hero.title;
+const last = lines.length - 1;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__top">
+    <p class="kicker hero__eyebrow" data-enter="0"><span class="kicker__rule" aria-hidden="true"></span>{hero.eyebrow}</p>
+    <div class="hero__grid">
+      <div class="hero__title-box">
+        <h1 id="hero-title" class="hero__title">
+          {lines.map((line, i) => (
+            <span class="hero__line" data-enter={String(Math.min(i + 1, 3))}>
+              {i === last ? <em>{line}</em> : line}
+            </span>
+          ))}
+        </h1>
+      </div>
+      <div class="hero__aside" data-enter="4">
+        <p class="hero__lead">{hero.lead}</p>
+        <div class="hero__actions">
+          <a class="btn" href={hero.primary.href}>{hero.primary.label}</a>
+          <a class="link" href={hero.secondary.href}><span class="link__label">{hero.secondary.label}</span><Arrow /></a>
+        </div>
+        {site.isDemo && <p class="hero__demo">{hero.demoNote}</p>}
+      </div>
+    </div>
+  </div>
+  <div class="hero__horizon">
+    <span class="hero__sun" aria-hidden="true"></span>
+    <Photo class="hero__photo" photo={hero.photo} sizes="100vw" widths={[640, 960, 1280, 1600, 2000]} priority />
+    <span class="hero__cover" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-rows: auto minmax(14rem, 1fr);
+    min-height: calc(100svh - var(--header-h));
+  }
+
+  .hero__top {
+    padding-block: clamp(1.25rem, 4svh, 3rem) clamp(1.75rem, 5svh, 3.5rem);
+  }
+
+  .hero__eyebrow {
+    margin-bottom: clamp(1.25rem, 3.5svh, 2.5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .hero__title-box {
+    container-type: inline-size;
+  }
+
+  .hero__title {
+    font-size: var(--step-4);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__title em {
+    font-style: italic;
+    color: var(--mamey-tinta);
+  }
+
+  .hero__aside {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 32rem;
+  }
+
+  .hero__lead {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--palma-suave);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+  }
+
+  .hero__demo {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8125rem;
+    color: var(--palma-suave);
+  }
+
+  .hero__demo::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--mamey);
+  }
+
+  /* El borde superior de la foto es el horizonte; el sol de la marca se apoya en él. */
+  .hero__horizon {
+    position: relative;
+  }
+
+  .hero__horizon :global(.hero__photo),
+  .hero__cover {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Cortina del color del fondo que se recoge hacia abajo al cargar: el mar «aparece» bajo
+     el horizonte. Solo anima transform (lo resuelve la GPU); en reposo no ocupa espacio. */
+  .hero__cover {
+    background: var(--cal);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+  }
+
+  .hero__sun {
+    position: absolute;
+    right: max(var(--gutter), (100% - var(--max)) / 2);
+    bottom: 100%;
+    width: 3.25rem;
+    height: 1.625rem;
+    overflow: hidden;
+  }
+
+  .hero__sun::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 3.25rem 3.25rem 0 0;
+    background: var(--mamey);
+  }
+
+  /* Móviles muy estrechos (320–360 px): que la primera pantalla cierre con la nota completa. */
+  @media (max-width: 22.5rem) {
+    .hero__title {
+      font-size: 2.5rem;
+    }
+
+    .hero__lead {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 29.99rem) {
+    .hero__actions .btn {
+      width: 100%;
+    }
+
+    .hero__actions .link {
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+      align-items: end;
+    }
+
+    /* El titular arranca bajo el antetítulo; el bloque lateral se apoya en su última línea. */
+    .hero__title-box {
+      grid-column: 1 / span 8;
+      align-self: start;
+    }
+
+    /* El titular se ajusta al ancho de su columna para mantener sus tres líneas. */
+    .hero__title {
+      font-size: min(var(--step-4), 10.4cqi);
+    }
+
+    .hero__aside {
+      grid-column: 9 / -1;
+      padding-bottom: 0.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__cover {
+      animation: horizon-open 1.4s var(--ease-in-out) 0.15s both;
+    }
+
+    .hero__sun::before {
+      animation: sun-rise 1.2s var(--ease-out) 0.9s both;
+    }
+  }
+
+  @keyframes horizon-open {
+    from {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes sun-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+</style>

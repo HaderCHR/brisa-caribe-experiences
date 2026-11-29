@@ -1,0 +1,431 @@
+---
+import Photo from './Photo.astro';
+import { contactCopy, experiences, photos } from '../data/content';
+import { site, contact } from '../data/site';
+import { channels } from '../data/channels';
+import { contactLink } from '../scripts/inquiry';
+
+const f = contactCopy.form;
+// Sin WhatsApp ni correo configurados, el formulario solo muestra cómo quedaría la consulta.
+const demoMode = contactLink(contact, '', '') === null;
+---
+
+<section id="contacto" class="section contact" aria-labelledby="contacto-title">
+  <div class="wrap contact__grid">
+    <div class="contact__info">
+      <p class="kicker"><span class="kicker__num">06</span><span class="kicker__rule" aria-hidden="true"></span>{contactCopy.kicker}</p>
+      <h2 id="contacto-title">{contactCopy.title}</h2>
+      <p class="contact__intro">{contactCopy.intro}</p>
+
+      <div class="channels">
+        <h3 class="channels__title">{contactCopy.channelsTitle}</h3>
+        <ul>
+          {channels.map((channel) => (
+            <li>
+              <span class="channels__label">{channel.label}</span>
+              {channel.value ? (
+                channel.href ? <a href={channel.href}>{channel.value}</a> : <span>{channel.value}</span>
+              ) : (
+                <span class="channels__pending">{contactCopy.pending}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Photo class="contact__photo" photo={photos.atardecer} sizes="(min-width: 64rem) 40vw, 100vw" widths={[480, 720, 960, 1280]} />
+    </div>
+
+    <form
+      id="consulta"
+      class="form"
+      novalidate
+      data-brand={site.name}
+      data-whatsapp={contact.whatsapp}
+      data-email={contact.email}
+      data-subject={`Consulta desde la web · ${site.name}`}
+      data-demo={f.resultDemo}
+      data-sent={f.resultSent}
+    >
+      <div class="field">
+        <label for="f-nombre">{f.name}</label>
+        <input id="f-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" data-error="f-nombre-error" />
+        <p class="field__error" id="f-nombre-error" hidden>{f.errors.name}</p>
+      </div>
+
+      <fieldset class="field">
+        <legend>{f.interests} <span class="optional">{f.optional}</span></legend>
+        <div class="chips">
+          {experiences.items.map((item) => (
+            <label class="chip">
+              <input type="checkbox" name="interes" value={item.name} data-id={item.id} />
+              <span>{item.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-personas">{f.people}</label>
+          <input id="f-personas" name="personas" type="number" inputmode="numeric" min="1" max="99" required data-error="f-personas-error" />
+          <p class="field__error" id="f-personas-error" hidden>{f.errors.people}</p>
+        </div>
+        <div class="field">
+          <label for="f-fechas">{f.dates} <span class="optional">{f.optional}</span></label>
+          <input id="f-fechas" name="fechas" type="text" maxlength="80" placeholder={f.datesHint} />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-mensaje">{f.message} <span class="optional">{f.optional}</span></label>
+        <textarea id="f-mensaje" name="mensaje" rows="4" maxlength="600"></textarea>
+      </div>
+
+      {demoMode && <p class="form__note">{f.demoNote}</p>}
+
+      <button class="btn form__submit" type="submit">{f.submit}</button>
+
+      <div class="form__result" data-result hidden>
+        <p class="form__result-title">{f.resultTitle}</p>
+        <p class="form__preview" data-preview></p>
+        <p class="form__status" data-status></p>
+      </div>
+      <p class="visually-hidden" role="status" data-live></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { composeInquiry, contactLink } from '../scripts/inquiry';
+
+  const form = document.querySelector<HTMLFormElement>('#consulta');
+
+  if (form) {
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const preview = form.querySelector<HTMLElement>('[data-preview]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const live = form.querySelector<HTMLElement>('[data-live]')!;
+    const validated = [...form.querySelectorAll<HTMLInputElement>('[data-error]')];
+
+    // El mensaje de error solo describe el campo mientras es visible.
+    const setError = (input: HTMLInputElement, show: boolean) => {
+      const message = document.getElementById(input.dataset.error ?? '');
+      if (!message) return;
+      message.hidden = !show;
+      input.setAttribute('aria-invalid', String(show));
+      if (show) input.setAttribute('aria-describedby', message.id);
+      else input.removeAttribute('aria-describedby');
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const invalid = validated.filter((input) => !input.checkValidity());
+      validated.forEach((input) => setError(input, invalid.includes(input)));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+
+      const data = new FormData(form);
+      const text = composeInquiry(
+        {
+          name: String(data.get('nombre') ?? ''),
+          interests: data.getAll('interes').map(String),
+          people: String(data.get('personas') ?? ''),
+          dates: String(data.get('fechas') ?? ''),
+          message: String(data.get('mensaje') ?? ''),
+        },
+        form.dataset.brand ?? '',
+      );
+      const link = contactLink({ whatsapp: form.dataset.whatsapp, email: form.dataset.email }, text, form.dataset.subject ?? '');
+
+      preview.textContent = text;
+      status.textContent = (link ? form.dataset.sent : form.dataset.demo) ?? '';
+      result.hidden = false;
+      live.textContent = `${form.querySelector('.form__result-title')?.textContent ?? ''}. ${status.textContent}`;
+      result.scrollIntoView({ block: 'nearest' });
+
+      if (link?.startsWith('mailto:')) window.location.href = link;
+      else if (link) window.open(link, '_blank', 'noopener');
+    });
+
+    form.addEventListener('input', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.dataset.error && input.getAttribute('aria-invalid') === 'true' && input.checkValidity()) {
+        setError(input, false);
+      }
+    });
+
+    // Las tarjetas de experiencias traen al formulario con su opción ya marcada.
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element).closest<HTMLElement>('[data-interest]');
+      const box = trigger && form.querySelector<HTMLInputElement>(`input[data-id="${trigger.dataset.interest}"]`);
+      if (box) box.checked = true;
+    });
+  }
+</script>
+
+<style>
+  .contact__grid {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .contact__info {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .contact__intro {
+    max-width: 32rem;
+    font-size: var(--step-1);
+    color: var(--palma-suave);
+  }
+
+  .channels {
+    margin-top: 0.75rem;
+  }
+
+  .channels__title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .channels ul {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--linea);
+  }
+
+  .channels li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: 0.9375rem;
+  }
+
+  .channels__label {
+    font-weight: 600;
+  }
+
+  .channels__pending {
+    color: var(--palma-suave);
+  }
+
+  .contact :global(.contact__photo) {
+    margin-top: 1.25rem;
+    aspect-ratio: 3 / 2;
+  }
+
+  .form {
+    display: grid;
+    align-content: start;
+    gap: 1.4rem;
+    padding: clamp(1.25rem, 4vw, 2.75rem);
+    background: var(--arena);
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .field label,
+  .field legend {
+    padding: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .field legend {
+    margin-bottom: 0.45rem;
+  }
+
+  .optional {
+    font-weight: 400;
+    color: var(--palma-suave);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--borde-campo);
+    border-radius: 4px;
+    background: var(--cal);
+    color: var(--palma);
+    font: inherit;
+    transition: border-color 0.2s;
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--palma);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    border-color: var(--palma);
+    outline-offset: 1px;
+  }
+
+  .field input::placeholder {
+    color: #6f7d77;
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: var(--error);
+    box-shadow: inset 0 0 0 1px var(--error);
+  }
+
+  .field__error {
+    font-size: 0.875rem;
+    color: var(--error);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+  }
+
+  .chip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.05rem;
+    border: 1px solid var(--borde-campo);
+    border-radius: var(--pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .chip:hover span {
+    border-color: var(--palma);
+  }
+
+  .chip input:checked + span {
+    border-color: var(--palma);
+    background: var(--palma);
+    color: var(--cal);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--palma);
+    outline-offset: 3px;
+  }
+
+  .field-row {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .form__note {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--palma-suave);
+  }
+
+  .form__note::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.5em;
+    border-radius: 50%;
+    background: var(--mamey);
+  }
+
+  .form__submit {
+    justify-self: start;
+  }
+
+  .form__result {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.35rem;
+    border-left: 3px solid var(--mamey);
+    background: var(--cal);
+  }
+
+  .form__result-title {
+    font-weight: 650;
+  }
+
+  .form__preview {
+    white-space: pre-line;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  .form__status {
+    font-size: 0.875rem;
+    color: var(--palma-suave);
+  }
+
+  @media (max-width: 29.99rem) {
+    .form__submit {
+      justify-self: stretch;
+    }
+  }
+
+  @media (min-width: 36rem) {
+    .field-row {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+      align-items: start;
+    }
+
+    .contact__info {
+      grid-column: 1 / span 5;
+    }
+
+    .form {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

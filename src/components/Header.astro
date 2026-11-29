@@ -1,0 +1,276 @@
+---
+import Logo from './Logo.astro';
+import { nav, navCta, hero } from '../data/content';
+
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="site-header__brand" href={home}><Logo /></a>
+    <nav class="site-nav" aria-label="Principal">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href}><span>{item.label}</span></a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn btn--small site-header__cta" href={navCta.href}>{navCta.label}</a>
+    <button class="menu-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" data-menu-open>
+      <span>Menú</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h18M3 15h18"></path></svg>
+    </button>
+  </div>
+</header>
+
+<dialog id="menu" class="menu on-dark" aria-label="Menú">
+  <div class="wrap menu__inner">
+    <div class="menu__top">
+      <Logo />
+      <button class="menu__close" type="button" data-menu-close aria-label="Cerrar menú">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <nav aria-label="Menú móvil">
+      <ol class="menu__list">
+        {nav.map((item, i) => (
+          <li>
+            <a href={item.href}><span class="menu__num">0{i + 1}</span>{item.label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <a class="btn btn--light menu__cta" href={navCta.href}>{hero.primary.label}</a>
+  </div>
+</dialog>
+
+<script>
+  // Menú móvil con <dialog>: el navegador gestiona el foco, Esc y el fondo inerte.
+  const dialog = document.querySelector<HTMLDialogElement>('#menu');
+  const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  if (dialog && opener) {
+    opener.addEventListener('click', () => {
+      dialog.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    });
+    dialog.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', () => dialog.close());
+    // Elegir un destino cierra el menú y deja que el ancla haga su trabajo.
+    dialog.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--cal);
+  }
+
+  /* Al desplazarse aparece una línea fina bajo la cabecera (sin JavaScript). */
+  @supports (animation-timeline: scroll()) {
+    .site-header {
+      animation: header-line linear both;
+      animation-timeline: scroll();
+      animation-range: 0 6rem;
+    }
+  }
+
+  @keyframes header-line {
+    from {
+      box-shadow: 0 1px 0 transparent;
+    }
+    to {
+      box-shadow: 0 1px 0 var(--linea);
+    }
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--header-h);
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-right: auto;
+    text-decoration: none;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: clamp(1rem, 2vw, 2.25rem);
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .site-nav span {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.35s var(--ease-out);
+  }
+
+  .site-nav a:hover span {
+    background-size: 100% 1px;
+  }
+
+  .site-header__cta {
+    display: none;
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.25rem 0 0.75rem;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: inherit;
+    font: 600 0.875rem / 1 var(--font-text);
+    cursor: pointer;
+  }
+
+  .menu-button svg,
+  .menu__close svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  .menu-button:hover {
+    background: var(--arena);
+  }
+
+  @media (min-width: 30rem) {
+    .site-header__cta {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-nav {
+      display: block;
+    }
+
+    .site-header__cta {
+      margin-left: clamp(0.5rem, 1.5vw, 1.5rem);
+    }
+
+    .menu-button {
+      display: none;
+    }
+  }
+
+  /* ---- Menú a pantalla completa ---- */
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .menu::backdrop {
+    background: var(--noche);
+  }
+
+  .menu[open] {
+    animation: menu-in 0.35s var(--ease-out);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+  }
+
+  .menu__inner {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100%;
+    padding-bottom: 2rem;
+  }
+
+  .menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .menu__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--linea-noche);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .menu__close:hover {
+    background: rgb(244 239 230 / 0.1);
+  }
+
+  .menu__list {
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.45rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9vw, 3.25rem);
+    line-height: 1.1;
+    text-decoration: none;
+  }
+
+  .menu__num {
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--mamey);
+  }
+
+  .menu__cta {
+    width: 100%;
+  }
+</style>
