@@ -308,27 +308,19 @@ npm run report      # regenera este PDF
 
 ## 13. GitHub
 
-**Estado en la fecha de este informe.** El repositorio Git local está inicializado en la rama `main`, con commits descriptivos por bloques (configuración, página, pruebas, despliegue y documentación). Los commits usan la identidad `HaderCHR` con la dirección *noreply* de GitHub, para no publicar un correo personal. Antes del primer commit se revisó que no se incluyeran secretos, `node_modules`, `dist`, cachés ni datos personales.
-
-**Repositorio remoto: pendiente.** El repositorio `HaderCHR/brisa-caribe-experiences` todavía no existe en GitHub. En este equipo no está instalada la CLI `gh` y el navegador de la sesión no tenía iniciada una sesión en GitHub, así que crearlo requiere que el propietario de la cuenta inicie sesión. Pasos exactos:
-
-1. En https://github.com/new, crear el repositorio **público** `brisa-caribe-experiences`, sin README, `.gitignore` ni licencia.
-2. En la carpeta del proyecto:
-
-   ```bash
-   git remote add origin https://github.com/HaderCHR/brisa-caribe-experiences.git
-   git push -u origin main
-   ```
-
-   El gestor de credenciales de Git (ya configurado en este equipo) usa la sesión guardada de GitHub o pide iniciarla.
+- **Repositorio:** https://github.com/HaderCHR/brisa-caribe-experiences (público, cuenta `HaderCHR`, la misma de Monika's Coffee).
+- **Rama principal:** `main`, con seguimiento de `origin/main`.
+- **Estado del push:** completado el 29 de noviembre de 2026; el remoto coincide con el repositorio local. El commit desplegado y verificado es `53dd5fc` («Informe técnico en Markdown y PDF»); el commit que actualiza esta sección con los datos de publicación se subió a continuación.
+- **Historial:** commits descriptivos por bloques (configuración, página, pruebas, despliegue, documentación y correcciones). Identidad `HaderCHR` con dirección *noreply* de GitHub, sin correo personal.
+- **Contenido publicado:** revisado antes del primer commit; sin secretos, `.env`, `node_modules`, `dist`, cachés ni datos personales.
+- **Cómo se publicó:** el repositorio se creó desde la web de GitHub (la CLI `gh` no está instalada) y el push se hizo con Git y el gestor de credenciales del equipo.
 
 ## 14. Publicación y hosting
 
-**Proveedor previsto: GitHub Pages**, gratuito y con subdominio del proveedor; es una *preview*, no la producción de un cliente. El flujo `.github/workflows/deploy.yml` ejecuta `npm ci`, `npm test`, `npm run build` y `npm run check`, y publica `dist/` en cada push a `main`. Si alguna comprobación falla, no se publica.
-
-**Estado: pendiente de crear el repositorio remoto** (sección 13). Después del primer push hay que activar *Settings → Pages → Build and deployment → Source: GitHub Actions* y relanzar el flujo. La web quedará en `https://haderchr.github.io/brisa-caribe-experiences/`. Esta URL no está publicada ni comprobada todavía.
-
-**Vista previa local verificada:** `npm run build && npm run preview` sirve el sitio en `http://localhost:4321/brisa-caribe-experiences/`; es la versión auditada en las secciones 9 y 11.
+- **Proveedor:** GitHub Pages, gratuito, con el subdominio del proveedor. Es una **preview** de portafolio, no la producción de un cliente.
+- **URL comprobada:** https://haderchr.github.io/brisa-caribe-experiences/ (respuesta 200; título, `noindex`, imagen para compartir y favicon servidos; sin errores de consola en el navegador).
+- **Despliegue:** *Settings → Pages → Source: GitHub Actions*. El flujo `deploy.yml` ejecutó con éxito `npm ci`, `npm test`, `npm run build` y `npm run check`, y publicó `dist/`. Se repite en cada push a `main`; si una comprobación falla, no se publica.
+- **Lighthouse sobre la URL pública** (13.6.0, Edge 158, 29 de noviembre de 2026, 22:05–22:06 UTC): escritorio, rendimiento 100, accesibilidad 100, buenas prácticas 100, SEO 66 (FCP 0,5 s, LCP 0,5 s, TBT 0 ms, CLS 0); móvil, 94 / 100 / 100 / 66 (FCP 0,9 s, LCP 1,7 s, TBT 270 ms, CLS 0). El SEO de 66 se debe solo al `noindex` de la demo.
 
 **Dominio del cliente.** No hace falta comprar un dominio para la demo. En un proyecto real, el dominio debe registrarse **a nombre del cliente**. Para conectarlo: cambiar `deploy.url` al dominio y `deploy.base` a `/` en `src/data/site.ts`, compilar y configurar el dominio en el proveedor. En GitHub Pages se hace en *Settings → Pages → Custom domain*, más los registros DNS que indica GitHub y la opción «Enforce HTTPS».
 
