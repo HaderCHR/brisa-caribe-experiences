@@ -1,0 +1,26 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment (this project needs none; never commit one)
+.env
+.env.*
+
+# local QA output (the screenshots used in the report live in docs/capturas)
+qa-output/
+
+# local tool settings (Claude Code preview config, local permissions)
+.claude/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
