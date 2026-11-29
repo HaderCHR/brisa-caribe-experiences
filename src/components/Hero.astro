@@ -15,9 +15,12 @@ const last = lines.length - 1;
       <div class="hero__title-box">
         <h1 id="hero-title" class="hero__title">
           {lines.map((line, i) => (
-            <span class="hero__line" data-enter={String(Math.min(i + 1, 3))}>
-              {i === last ? <em>{line}</em> : line}
-            </span>
+            <Fragment>
+              <span class="hero__line" data-enter={String(Math.min(i + 1, 3))}>
+                {i === last ? <em>{line}</em> : line}
+              </span>
+              {i < last && ' '}
+            </Fragment>
           ))}
         </h1>
       </div>

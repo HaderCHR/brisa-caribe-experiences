@@ -236,6 +236,18 @@ for (const [w, h] of VIEWPORTS) {
     [...document.querySelectorAll('h1, h2, h3')].map((h) => `${h.tagName} ${h.textContent.trim().replace(/\s+/g, ' ')}`),
   );
   await writeFile(`${OUT}/encabezados.txt`, outline.join('\n'));
+  // Texto sin maquetar (buscadores, lectores) frente a texto visible: deben separar igual las palabras.
+  // Una palabra del texto sin maquetar que no existe en el visible delata líneas pegadas («privadasen»).
+  const glued = await page.evaluate(() => {
+    const words = (s) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    return [...document.querySelectorAll('h1, h2, h3, a, button')]
+      .filter((el) => {
+        const visible = new Set(words(el.innerText));
+        return words(el.textContent).some((w) => !visible.has(w));
+      })
+      .map((el) => el.textContent.trim().slice(0, 40));
+  });
+  check(!glued.length, 'texto · encabezados y enlaces conservan los espacios entre palabras', glued.join(' | '));
 
   if (saveDocs) {
     await page.screenshot(jpeg('escritorio-hero'));
